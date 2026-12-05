@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087b36">
+<title>SALAM Business - L'Afrique avance</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f8f5;
+  color: #183523;
+}
+
+header {
+  background: linear-gradient(120deg,#064d27,#0c9b43);
+  color: white;
+  padding: 22px 16px;
+  text-align: center;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: #ffd54a;
+}
+
+header p {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+nav {
+  background: white;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+nav a {
+  text-decoration: none;
+  color: #087b36;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.hero {
+  padding: 35px 18px;
+  text-align: center;
+  background: #e4f5e9;
+}
+
+.hero h1 {
+  color: #08632e;
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #087b36;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #045525;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px 15px;
+}
+
+h2 {
+  color: #08632e;
+  margin-bottom: 18px;
+}
+
+.search {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd9ce;
+  border-radius: 9px;
+  margin-bottom: 25px;
+  font-size: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+  gap: 14px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px 10px;
+  text-align: center;
+  box-shadow: 0 3px 12px #0000000c;
+  border-bottom: 3px solid #0b9341;
+}
+
+.card .icon {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.card h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.card p {
+  font-size: 12px;
+  color: #65736a;
+  line-height: 1.5;
+}
+
+.section {
+  margin-bottom: 35px;
+}
+
+.langues {
+  background: #e5f5e9;
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.jlv {
+  background: #073e26;
+  color: white;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.jlv h2 {
+  color: #ffd54a;
+}
+
+.jlv p {
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+footer {
+  background: #073e26;
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+footer span {
+  color: #ffd54a;
+}
+
+#message {
+  margin-top: 15px;
+  padding: 12px;
+  background: #e5f5e9;
+  border-radius: 8px;
+  display: none;
+}
+
+select {
+  padding: 8px;
+  border-radius: 7px;
+  border: 1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">SALAM <span>Business</span></div>
+  <p>Les opportunités du commerce en ligne pour toute l'Afrique.</p>
+</header>
+
+<nav>
+  <a href="#accueil">Accueil</a>
+  <a href="#services">Services</a>
+  <a href="#langues">SALAM Langues</a>
+  <a href="#jlv">JLV</a>
+  <select id="language" onchange="changeLanguage()">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+</nav>
+
+<section class="hero" id="accueil">
+  <h1>Bienvenue sur SALAM Business !</h1>
+  <p>
+    Une plateforme pour apprendre, acheter, vendre,
+    travailler et développer ses projets en Afrique.
+  </p>
+  <button onclick="showMessage('Bienvenue dans SALAM Business !')">
+    Découvrir la plateforme
+  </button>
+  <div id="message"></div>
+</section>
+
+<main class="container">
+
+<section class="section" id="services">
+  <h2>Nos 11 domaines de services</h2>
+
+  <input
+    class="search"
+    id="search"
+    type="search"
+    placeholder="Rechercher un service..."
+    oninput="searchServices()"
+  >
+
+  <div class="grid" id="serviceGrid">
+
+    <div class="card">
+      <div class="icon">💼</div>
+      <h3>Emploi</h3>
+      <p>Trouver un travail et des opportunités.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🛍️</div>
+      <h3>Commerce</h3>
+      <p>Acheter, vendre et entreprendre.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">❤️</div>
+      <h3>Santé</h3>
+      <p>Informations et services de santé.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🎓</div>
+      <h3>Formation</h3>
+      <p>Apprendre et développer ses compétences.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🌾</div>
+      <h3>Agriculture</h3>
+      <p>Produits agricoles et opportunités.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🏠</div>
+      <h3>Immobilier</h3>
+      <p>Logements, locations et services.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🚚</div>
+      <h3>Transport</h3>
+      <p>Transport et livraison.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">💳</div>
+      <h3>Paiements</h3>
+      <p>Solutions de paiement adaptées.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🤖</div>
+      <h3>Intelligence JLV</h3>
+      <p>Un assistant pour vous accompagner.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🤝</div>
+      <h3>Solidarité</h3>
+      <p>Entraide et projets communautaires.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">💻</div>
+      <h3>Technologie</h3>
+      <p>Services numériques et développeurs.</p>
+    </div>
+
+  </div>
+</section>
+
+<section class="section langues" id="langues">
+  <h2>🌍 SALAM Langues</h2>
+  <p>
+    Apprenez de nouvelles langues avec des cours
+    accessibles à tous.
+  </p>
+  <br>
+  <p>
+    Français • Anglais • Soussou • Pular • Maninka
+    • Wolof • Yoruba • Haoussa • Swahili • Arabe
+  </p>
+  <br>
+  <p><strong>Cours débutants gratuits et cours avancés à petit prix.</strong></p>
+  <br>
+  <button onclick="showMessage('SALAM Langues sera bientôt disponible.')">
+    Découvrir les cours
+  </button>
+</section>
+
+<section class="section jlv" id="jlv">
+  <h2>🤖 JLV - Votre assistant intelligent</h2>
+  <p>
+    JLV vous accompagnera dans vos projets,
+    votre apprentissage et vos activités.
+  </p>
+  <button onclick="showMessage('JLV sera connecté à son intelligence artificielle dans une prochaine étape.')">
+    Découvrir JLV
+  </button>
+</section>
+
+</main>
+
+<footer>
+  <h3>SALAM <span>Business</span></h3>
+  <p>Ensemble pour une Afrique prospère.</p>
+  <p>Apprendre • Acheter • Travailler • Partager • Réussir</p>
+  <p>© 2026 SALAM Business. Tous droits réservés.</p>
+</footer>
+
+<script>
+function showMessage(text) {
+  const box = document.getElementById("message");
+  box.textContent = text;
+  box.style.display = "block";
+}
+
+function searchServices() {
+  const value = document.getElementById("search")
+    .value.toLowerCase();
+
+  document.querySelectorAll(".card").forEach(card => {
+    card.style.display =
+      card.textContent.toLowerCase().includes(value)
+      ? "block" : "none";
+  });
+}
+
+function changeLanguage() {
+  const language = document.getElementById("language").value;
+
+  if (language === "en") {
+    alert("The English interface will be developed in the next version.");
+  } else {
+    alert("Bienvenue sur SALAM Business !");
+  }
+}
+</script>
+
+</body>
+</html>
