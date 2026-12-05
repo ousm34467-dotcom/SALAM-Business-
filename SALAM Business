@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration Fondateur — SALAM Business</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen">
+
+  <!-- Barre supérieure -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <span class="text-lg font-bold text-emerald-400">SALAM Business • ADMIN</span>
+        <p id="founder-badge" class="text-xs text-slate-400">Vérification des droits fondateur...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">
+          Vue Membre
+        </a>
+        <button onclick="logoutAdmin()" class="bg-red-500/20 text-red-300 border border-red-500/40 text-xs font-semibold px-3 py-2 rounded-lg">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="admin-content" class="max-w-6xl mx-auto px-4 py-6 hidden space-y-8">
+
+    <!-- Statistiques globales -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Membres inscrits</p>
+        <p id="stat-members" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">KYC en attente</p>
+        <p id="stat-kyc" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Produits actifs</p>
+        <p id="stat-products" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Retraits en attente</p>
+        <p id="stat-withdrawals" class="text-2xl font-extrabold text-purple-400 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Gestion des membres & Vérification KYC -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-emerald-400">Membres & Vérification d'identité (KYC)</h2>
+        <button onclick="loadAdminData()" class="text-xs bg-slate-800 px-3 py-1.5 rounded-lg">Actualiser</button>
+      </div>
+      <div id="members-list" class="space-y-3 text-sm">
+        <p class="text-slate-400">Chargement des membres...</p>
+      </div>
+    </section>
+
+    <!-- Gestion des demandes de retrait Mobile Money -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <h2 class="text-lg font-bold text-emerald-400 mb-4">Demandes de retrait Mobile Money</h2>
+      <div id="withdrawals-list" class="space-y-3 text-sm">
+        <p class="text-slate-400">Chargement des demandes de retrait...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script>
+    // Vérification stricte de l'accès Fondateur
+    async function initAdmin() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (error || !profile || profile.role !== "founder") {
+        alert("Accès refusé : espace réservé au fondateur Ousmane Soumah.");
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      document.getElementById("founder-badge").textContent = `Propriétaire : ${profile.full_name} (${profile.email})`;
+      document.getElementById("admin-content").classList.remove("hidden");
+      loadAdminData();
+    }
+
+    async function loadAdminData() {
+      // 1. Charger les membres
+      const { data: members } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (members) {
+        document.getElementById("stat-members").textContent = members.length;
+        const pendingKyc = members.filter(m => m.kyc_status === "pending").length;
+        document.getElementById("stat-kyc").textContent = pendingKyc;
+
+        const membersContainer = document.getElementById("members-list");
+        membersContainer.innerHTML = members.map(m => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <p class="font-bold text-white">${m.full_name} <span class="text-xs text-emerald-400">(${m.role})</span></p>
+              <p class="text-xs text-slate-400">${m.email} • ${m.phone || "Sans téléphone"} • ${m.country}</p>
+              <p class="text-xs mt-1">
+                KYC : <span class="font-semibold text-amber-300">${m.kyc_status}</span> •
+                Solde : <span class="font-semibold text-emerald-300">${m.wallet_balance || 0}</span> •
+                Statut : <span class="${m.is_suspended ? 'text-red-400' : 'text-emerald-400'}">${m.is_suspended ? 'Suspendu' : 'Actif'}</span>
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="updateKyc('${m.id}', 'verified')" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs">
+                Valider KYC
+              </button>
+              <button onclick="updateKyc('${m.id}', 'rejected')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-xs">
+                Rejeter KYC
+              </button>
+              ${m.role !== 'founder' ? `
+                <button onclick="toggleSuspend('${m.id}', ${!m.is_suspended})" class="bg-red-500/20 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs">
+                  ${m.is_suspended ? 'Réactiver' : 'Suspendre'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // 2. Charger les produits actifs
+      const { data: products } = await supabaseClient.from("products").select("id");
+      if (products) {
+        document.getElementById("stat-products").textContent = products.length;
+      }
+
+      // 3. Charger les demandes de retrait
+      const { data: withdrawals } = await supabaseClient
+        .from("transactions")
+        .select("*")
+        .eq("type", "withdrawal")
+        .order("created_at", { ascending: false });
+
+      const wContainer = document.getElementById("withdrawals-list");
+      if (withdrawals && withdrawals.length > 0) {
+        const pendingW = withdrawals.filter(w => w.status === "pending").length;
+        document.getElementById("stat-withdrawals").textContent = pendingW;
+
+        wContainer.innerHTML = withdrawals.map(w => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <p class="font-bold text-white">${w.amount} — ${w.payment_method}</p>
+              <p class="text-xs text-slate-400">Numéro : ${w.phone_number || "Non précisé"} • Statut : <span class="text-amber-300">${w.status}</span></p>
+            </div>
+            ${w.status === 'pending' ? `
+              <div class="flex gap-2">
+                <button onclick="updateWithdrawal('${w.id}', 'approved')" class="bg-emerald-500 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs">
+                  Approuver
+                </button>
+                <button onclick="updateWithdrawal('${w.id}', 'rejected')" class="bg-red-500/20 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs">
+                  Refuser
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `).join("");
+      } else {
+        wContainer.innerHTML = `<p class="text-slate-400">Aucune demande de retrait pour le moment.</p>`;
+      }
+    }
+
+    async function updateKyc(userId, newStatus) {
+      await supabaseClient.from("profiles").update({ kyc_status: newStatus }).eq("id", userId);
+      loadAdminData();
+    }
+
+    async function toggleSuspend(userId, suspendState) {
+      await supabaseClient.from("profiles").update({ is_suspended: suspendState }).eq("id", userId);
+      loadAdminData();
+    }
+
+    async function updateWithdrawal(txId, newStatus) {
+      await supabaseClient.from("transactions").update({ status: newStatus }).eq("id", txId);
+      loadAdminData();
+    }
+
+    async function logoutAdmin() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "login.html";
+    }
+
+    initAdmin();
+  </script>
+</body>
+</html>
